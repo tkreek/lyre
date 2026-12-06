@@ -106,5 +106,8 @@
     "one": "%n disque",
     "many": "%n de disques",
     "other": "%n disques"
-  }
+  },
+  "Full screen": "Plein écran",
+  "Full screen (F)": "Plein écran (F)",
+  "Exit full screen (Esc)": "Quitter le plein écran (Esc)"
 }

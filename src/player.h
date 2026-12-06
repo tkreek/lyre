@@ -11,6 +11,7 @@
 
 #include "artcache.h"
 #include "queue.h"
+#include "spectrum.h"
 
 class Jellyfin;
 class Library;
@@ -43,6 +44,7 @@ class Player : public QObject {
     Q_PROPERTY(bool shuffle READ shuffle WRITE setShuffle NOTIFY shuffleChanged)
     Q_PROPERTY(int repeat READ repeat WRITE setRepeat NOTIFY repeatChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
+    Q_PROPERTY(Spectrum *spectrum READ spectrum CONSTANT)
 
 public:
     Player(Jellyfin *jellyfin, Library *library, QObject *parent = nullptr);
@@ -73,6 +75,7 @@ public:
     bool shuffle() const { return m_queue.shuffle(); }
     int repeat() const { return m_queue.repeat(); }
     QString error() const { return m_error; }
+    Spectrum *spectrum() { return &m_spectrum; }
 
     void setVolume(double volume);
     void setMuted(bool muted);
@@ -142,6 +145,7 @@ private:
     QMediaPlayer m_media;
     QAudioOutput m_output;
     QMediaDevices m_devices;
+    Spectrum m_spectrum{&m_media};
     ArtCache m_art;
     QUrl m_artFile;
     QString m_loadedId;

@@ -9,6 +9,7 @@ import "Format.js" as Format
 Rectangle {
     id: bar
     signal openNowPlaying()
+    signal openFullScreen()
     color: theme.surface
     implicitHeight: Math.round(theme.fontSize * 6.4)
 
@@ -72,33 +73,9 @@ Rectangle {
                     tip: qsTr("Previous (P)")
                     onClicked: player.previous()
                 }
-                RoundButton {
-                    id: playButton
+                PlayButton {
                     implicitWidth: Math.round(theme.fontSize * 3.2)
                     implicitHeight: implicitWidth
-                    focusPolicy: Qt.NoFocus
-                    background: Rectangle {
-                        radius: width / 2
-                        color: theme.accent
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: parent.radius
-                            color: theme.accentForeground
-                            opacity: playButton.down ? 0.18 : playButton.hovered ? 0.08 : 0
-                        }
-                    }
-                    icon.source: player.playing ? "qrc:/icons/pause.svg" : "qrc:/icons/play.svg"
-                    icon.color: theme.accentForeground
-                    icon.width: 22
-                    icon.height: 22
-                    onClicked: player.playPause()
-                    BusyIndicator {
-                        anchors.fill: parent
-                        anchors.margins: -4
-                        running: player.buffering && player.playing
-                        visible: running
-                        Material.accent: theme.foreground
-                    }
                 }
                 IconButton {
                     iconName: "next"
@@ -149,10 +126,15 @@ Rectangle {
             }
         }
 
-        // Volume.
+        // Volume, and the way into full screen.
         RowLayout {
             Layout.preferredWidth: Math.max(160, bar.width * 0.16)
             spacing: 2
+            IconButton {
+                iconName: "fullscreen"
+                tip: qsTr("Full screen (F)")
+                onClicked: bar.openFullScreen()
+            }
             IconButton {
                 iconName: player.muted || player.volume === 0 ? "muted" : "volume"
                 tip: qsTr("Mute (M)")

@@ -13,6 +13,8 @@
 #include "mpris.h"
 #include "player.h"
 #include "queue.h"
+#include "spectrum.h"
+#include "spectrumline.h"
 #include "theme.h"
 #include "translator.h"
 
@@ -352,6 +354,85 @@ private slots:
         player.cycleRepeat();
         player.cycleRepeat();
         QCOMPARE(player.repeat(), 0);
+    }
+
+    // ---- spectrum
+
+    static std::vector<float> tone(double hz, double amplitude) {
+        std::vector<float> samples(Spectrum::windowSize);
+        for (int i = 0; i < Spectrum::windowSize; ++i)
+            samples[i] = float(amplitude * std::sin(2 * M_PI * hz * i / Spectrum::sampleRate));
+        return samples;
+    }
+
+    static int loudestBand(const QList<qreal> &levels) {
+        return int(std::max_element(levels.begin(), levels.end()) - levels.begin());
+    }
+
+    // The band a frequency falls in, on the same 40 Hz to 16 kHz scale.
+    static int bandOf(double hz) {
+        return int(std::log(hz / 40) / std::log(16000.0 / 40) * Spectrum::bands);
+    }
+
+    void spectrumPeaksAtTheTonesPitch() {
+        for (double hz : {110.0, 1000.0, 6000.0}) {
+            const auto samples = tone(hz, 0.5);
+            const auto levels = Spectrum::analyze(samples.data(), Spectrum::windowSize, Spectrum::sampleRate,
+                                                  Spectrum::bands);
+            QCOMPARE(levels.size(), Spectrum::bands);
+            QVERIFY2(std::abs(loudestBand(levels) - bandOf(hz)) <= 1,
+                     qPrintable(QString("%1 Hz peaked in band %2, expected %3").arg(hz).arg(loudestBand(levels)).arg(bandOf(hz))));
+            QVERIFY(levels.at(loudestBand(levels)) >= 0.3);
+            // Far from the tone, the line lies low.
+            QVERIFY(levels.at(hz < 1000 ? Spectrum::bands - 2 : 1) < 0.2);
+        }
+    }
+
+    void spectrumOfSilenceIsFlat() {
+        const std::vector<float> silence(Spectrum::windowSize, 0.0f);
+        const auto levels = Spectrum::analyze(silence.data(), Spectrum::windowSize, Spectrum::sampleRate,
+                                              Spectrum::bands);
+        for (qreal level : levels)
+            QCOMPARE(level, 0.0);
+    }
+
+    void spectrumLineRestsFlatAndMirrors() {
+        const QList<qreal> silent(8, 0.0);
+        const auto flat = SpectrumLine::curve(silent, 300, 100, 98);
+        QCOMPARE(flat.size(), (2 * 8 - 1) * 3 + 1);
+        QCOMPARE(flat.first().x(), 0.0);
+        QCOMPARE(flat.last().x(), 300.0);
+        for (const QPointF &p : flat)
+            QCOMPARE(p.y(), 98.0);
+
+        // The bass rises in the middle, the treble at both edges, alike.
+        QList<qreal> bass(8, 0.0);
+        bass[0] = 1.0;
+        const auto hill = SpectrumLine::curve(bass, 300, 100, 98);
+        const auto top = std::min_element(hill.begin(), hill.end(),
+                                          [](QPointF a, QPointF b) { return a.y() < b.y(); });
+        QVERIFY(std::abs(top->x() - 150) < 300.0 / 15);
+        QVERIFY(top->y() < 10);
+        for (int i = 0; i < hill.size(); ++i)
+            QVERIFY(std::abs(hill.at(i).y() - hill.at(hill.size() - 1 - i).y()) < 1e-6);
+        // Smoothing never overshoots the box.
+        for (const QPointF &p : hill)
+            QVERIFY(p.y() >= 2 && p.y() <= 98);
+    }
+
+    void spectrumIsQuietUntilActive() {
+        QTemporaryDir dir;
+        Jellyfin jellyfin(dir.filePath("s.json"));
+        Library library(&jellyfin);
+        Player player(&jellyfin, &library);
+        Spectrum *spectrum = player.spectrum();
+        QVERIFY(!spectrum->active());
+        QCOMPARE(spectrum->levels().size(), Spectrum::bands);
+        spectrum->setActive(true);
+        QVERIFY(spectrum->active());
+        spectrum->setActive(false);
+        for (qreal level : spectrum->levels())
+            QCOMPARE(level, 0.0);
     }
 
     // ---- theme

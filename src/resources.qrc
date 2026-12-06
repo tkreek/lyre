@@ -16,6 +16,8 @@
         <file alias="MarqueeLabel.qml">MarqueeLabel.qml</file>
         <file alias="NowPlayingBar.qml">NowPlayingBar.qml</file>
         <file alias="NowPlayingPage.qml">NowPlayingPage.qml</file>
+        <file alias="FullScreenView.qml">FullScreenView.qml</file>
+        <file alias="PlayButton.qml">PlayButton.qml</file>
         <file alias="PlayingBars.qml">PlayingBars.qml</file>
         <file alias="QueuePage.qml">QueuePage.qml</file>
         <file alias="SearchPage.qml">SearchPage.qml</file>
@@ -28,6 +30,8 @@
         <file alias="icons/artist.svg">icons/artist.svg</file>
         <file alias="icons/back.svg">icons/back.svg</file>
         <file alias="icons/close.svg">icons/close.svg</file>
+        <file alias="icons/fullscreen.svg">icons/fullscreen.svg</file>
+        <file alias="icons/fullscreen-exit.svg">icons/fullscreen-exit.svg</file>
         <file alias="icons/help.svg">icons/help.svg</file>
         <file alias="icons/logout.svg">icons/logout.svg</file>
         <file alias="icons/muted.svg">icons/muted.svg</file>

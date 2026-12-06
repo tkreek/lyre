@@ -18,6 +18,7 @@
 #include "library.h"
 #include "mpris.h"
 #include "player.h"
+#include "spectrumline.h"
 #include "theme.h"
 #include "translator.h"
 
@@ -77,6 +78,8 @@ int main(int argc, char *argv[]) {
         settings.setValue("volume", player.volume());
         player.stop();
     });
+
+    qmlRegisterType<SpectrumLine>("Lyre", 1, 0, "SpectrumLine");
 
     CachingNetworkFactory networkFactory;
     QQmlApplicationEngine engine;

@@ -13,6 +13,8 @@ HEADERS += \
     src/mpris.h \
     src/player.h \
     src/queue.h \
+    src/spectrum.h \
+    src/spectrumline.h \
     src/theme.h \
     src/translator.h
 
@@ -26,6 +28,8 @@ SOURCES += \
     src/mpris.cpp \
     src/player.cpp \
     src/queue.cpp \
+    src/spectrum.cpp \
+    src/spectrumline.cpp \
     src/theme.cpp \
     src/translator.cpp
 

@@ -23,6 +23,9 @@ ApplicationWindow {
     Material.roundedScale: theme.radius
 
     property string section: "albums"
+    // The full-screen view, and the window's state to return to after it.
+    property bool immersive: false
+    property int windowedVisibility: Window.Windowed
     readonly property bool signedIn: jellyfin.signedIn
     readonly property var page: stack.currentItem
 
@@ -77,6 +80,39 @@ ApplicationWindow {
             openItem({ itemId: player.albumId, kind: 2, name: player.album, artist: player.artist,
                        imageId: player.imageId, imageTag: player.imageTag })
     }
+
+    function setImmersive(on) {
+        if (on === immersive || (on && !player.hasTrack))
+            return
+        immersive = on
+        if (on) {
+            windowedVisibility = visibility === Window.Maximized ? Window.Maximized : Window.Windowed
+            showFullScreen()
+            fullScreenView.forceActiveFocus()
+        } else {
+            if (windowedVisibility === Window.Maximized) showMaximized()
+            else showNormal()
+            focusPage()
+        }
+    }
+    // Leaving full screen some other way, like the compositor's own key,
+    // leaves the view too.
+    onVisibilityChanged: (visibility) => {
+        if (immersive && visibility !== Window.FullScreen && fullScreenTimer.elapsed)
+            setImmersive(false)
+    }
+    // The window takes a moment to become full screen after asking.
+    Timer {
+        id: fullScreenTimer
+        property bool elapsed: false
+        interval: 600
+        onTriggered: elapsed = true
+    }
+    onImmersiveChanged: {
+        fullScreenTimer.elapsed = false
+        if (immersive) fullScreenTimer.restart()
+    }
+    Binding { target: player.spectrum; property: "active"; value: fullScreenView.visible }
 
     // ------------------------------------------------------------ actions on the selection
 
@@ -155,6 +191,7 @@ ApplicationWindow {
     Shortcut { sequence: "3"; context: Qt.ApplicationShortcut; enabled: win.signedIn; onActivated: win.showSection("playlists") }
     Shortcut { sequence: "4"; context: Qt.ApplicationShortcut; enabled: win.signedIn; onActivated: win.showSection("queue") }
     Shortcut { sequence: "5"; context: Qt.ApplicationShortcut; enabled: win.signedIn; onActivated: win.showSection("playing") }
+    Shortcut { sequence: "F"; context: Qt.ApplicationShortcut; enabled: win.signedIn; onActivated: win.setImmersive(!win.immersive) }
     Shortcut { sequence: "G"; context: Qt.ApplicationShortcut; enabled: win.signedIn; onActivated: win.goToPlaying() }
     Shortcut { sequence: "A"; context: Qt.ApplicationShortcut; enabled: win.signedIn; onActivated: win.queueSelected(false) }
     Shortcut { sequence: "Shift+A"; context: Qt.ApplicationShortcut; enabled: win.signedIn; onActivated: win.queueSelected(true) }
@@ -176,6 +213,8 @@ ApplicationWindow {
         onActivated: {
             if (help.opened) {
                 help.close()
+            } else if (win.immersive) {
+                win.setImmersive(false)
             } else if (sidebar.searchField.activeFocus) {
                 // Leaving the search box clears it and returns to the list
                 // that was showing.
@@ -245,7 +284,8 @@ ApplicationWindow {
         ColumnLayout {
             anchors.fill: parent
             spacing: 0
-            visible: win.signedIn
+            // Not drawn while the full-screen view covers it.
+            visible: win.signedIn && !(win.immersive && fullScreenView.opacity === 1)
 
             RowLayout {
                 Layout.fillWidth: true
@@ -291,6 +331,7 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 visible: player.hasTrack
                 onOpenNowPlaying: win.showSection("playing")
+                onOpenFullScreen: win.setImmersive(true)
             }
         }
 
@@ -327,6 +368,13 @@ ApplicationWindow {
                 onTriggered: toast.opacity = 0
             }
         }
+    }
+
+    FullScreenView {
+        id: fullScreenView
+        anchors.fill: parent
+        shown: win.immersive
+        onExitRequested: win.setImmersive(false)
     }
 
     HelpOverlay {

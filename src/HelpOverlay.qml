@@ -40,6 +40,7 @@ Popup {
         [ "H J K L", qsTr("Move around, like the arrow keys") ],
         [ "Esc", qsTr("Go back") ],
         [ "1 – 5", qsTr("Albums, Artists, Playlists, Queue, Now Playing") ],
+        [ "F", qsTr("Full screen") ],
         [ "G", qsTr("Go to the playing album") ],
         [ "/", qsTr("Search") ],
         [ "Ctrl+R", qsTr("Reload the library") ],

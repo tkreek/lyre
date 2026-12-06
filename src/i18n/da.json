@@ -102,5 +102,8 @@
   "%n discs": {
     "one": "%n disk",
     "other": "%n diske"
-  }
+  },
+  "Full screen": "Fuld skærm",
+  "Full screen (F)": "Fuld skærm (F)",
+  "Exit full screen (Esc)": "Afslut fuld skærm (Esc)"
 }
