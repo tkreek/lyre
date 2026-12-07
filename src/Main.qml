@@ -23,9 +23,8 @@ ApplicationWindow {
     Material.roundedScale: theme.radius
 
     property string section: "albums"
-    // The full-screen view, and the window's state to return to after it.
+    // The full-window view of what's playing.
     property bool immersive: false
-    property int windowedVisibility: Window.Windowed
     readonly property bool signedIn: jellyfin.signedIn
     readonly property var page: stack.currentItem
 
@@ -81,36 +80,15 @@ ApplicationWindow {
                        imageId: player.imageId, imageTag: player.imageTag })
     }
 
+    // The view fills the window at whatever size it is; the window itself
+    // stays as it was, so it can sit beside other windows or be made full
+    // screen by the compositor.
     function setImmersive(on) {
         if (on === immersive || (on && !player.hasTrack))
             return
         immersive = on
-        if (on) {
-            windowedVisibility = visibility === Window.Maximized ? Window.Maximized : Window.Windowed
-            showFullScreen()
-            fullScreenView.forceActiveFocus()
-        } else {
-            if (windowedVisibility === Window.Maximized) showMaximized()
-            else showNormal()
-            focusPage()
-        }
-    }
-    // Leaving full screen some other way, like the compositor's own key,
-    // leaves the view too.
-    onVisibilityChanged: (visibility) => {
-        if (immersive && visibility !== Window.FullScreen && fullScreenTimer.elapsed)
-            setImmersive(false)
-    }
-    // The window takes a moment to become full screen after asking.
-    Timer {
-        id: fullScreenTimer
-        property bool elapsed: false
-        interval: 600
-        onTriggered: elapsed = true
-    }
-    onImmersiveChanged: {
-        fullScreenTimer.elapsed = false
-        if (immersive) fullScreenTimer.restart()
+        if (on) fullScreenView.forceActiveFocus()
+        else focusPage()
     }
     Binding { target: player.spectrum; property: "active"; value: fullScreenView.visible }
 

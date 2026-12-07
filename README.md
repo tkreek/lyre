@@ -3,9 +3,10 @@
 A keyboard-first Jellyfin music player for [Omarchy](https://omarchy.org).
 Sign in to your Jellyfin server once, then browse albums, artists, and
 playlists by their covers and play them without leaving the keyboard.
-Press `F` while music plays for a full-screen view: the cover large over a
-blur of itself, and a spectrum of the music flowing along the bottom in the
-theme's accent.
+Press `F` while music plays and the window fills with it: the cover large
+over a blur of itself, and a spectrum of the music flowing along the bottom
+in the theme's accent. It fits whatever size the window is; make the window
+full screen for the whole display.
 
 Lyre follows the desktop the way Omarchy's own apps do:
 
@@ -40,7 +41,7 @@ Lyre follows the desktop the way Omarchy's own apps do:
 | `H` `J` `K` `L` | Move around, like the arrow keys |
 | `Esc` / `Backspace` | Go back |
 | `1`–`5` | Albums, Artists, Playlists, Queue, Now Playing |
-| `F` | Full screen, and back |
+| `F` | Fill the window with what's playing, and back |
 | `G` | Go to the playing album |
 | `/` | Search |
 | `Ctrl+R` | Reload the library |
@@ -78,9 +79,9 @@ dashboard's Now Playing work like Jellyfin's own clients. Lyre filters out
 FFmpeg's stream summary, which would otherwise write the stream URL and its
 token to the journal.
 
-The full-screen spectrum is analysed from the decoded audio as it plays (a
+The spectrum is analysed from the decoded audio as it plays (a
 4096-point FFT into 64 bands, 40 Hz to 16 kHz) and drawn as one batch of
-triangles per frame. Nothing is analysed unless the full-screen view is
+triangles per frame. Nothing is analysed unless that view is
 showing. Speakers that add their own delay, like AirPlay or Bluetooth, hear
 the music a little after the line moves.
 

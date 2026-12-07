@@ -6,10 +6,10 @@ import QtQuick.Layouts
 import Lyre
 import "Format.js" as Format
 
-// The whole screen for the music: the cover large beside the title, the
-// spectrum moving along the bottom, all over a blur of the cover. The
-// controls and the pointer fade away while the mouse is still; moving it
-// brings them back. The keyboard works as everywhere else.
+// The whole window for the music, at whatever size it is: the cover large
+// beside the title, the spectrum moving along the bottom, all over a blur of
+// the cover. The controls and the pointer fade away while the mouse is
+// still; moving it brings them back. The keyboard works as everywhere else.
 FocusScope {
     id: view
     property bool shown: false
@@ -39,6 +39,10 @@ FocusScope {
     readonly property bool stacked: width < height * 1.15
     readonly property real artSize: stacked ? Math.min(width * 0.72, height * 0.44)
                                             : Math.min(height * 0.56, width * 0.36)
+    // Text and controls grow and shrink with the window, around their usual
+    // size in a window of about 1400 × 900.
+    readonly property real k: Math.max(0.7, Math.min(2.2, Math.min(width / 1400, height / 900)))
+    function px(n) { return Math.round(n * k) }
 
     // Keys the shortcuts don't take stay here, rather than reaching the
     // hidden list beneath (Enter would play whatever is selected there).
@@ -90,7 +94,7 @@ FocusScope {
         height: Math.round(parent.height * (view.stacked ? 0.2 : 0.3))
         spectrum: player.spectrum
         color: theme.accent
-        lineWidth: Math.max(2, Math.round(theme.fontSize / 5))
+        lineWidth: Math.max(2, view.px(theme.fontSize / 5))
     }
 
     GridLayout {
@@ -99,7 +103,7 @@ FocusScope {
         anchors.verticalCenterOffset: -Math.round(parent.height * (view.stacked ? 0.06 : 0.08))
         columns: view.stacked ? 1 : 2
         columnSpacing: Math.round(view.artSize * 0.14)
-        rowSpacing: Math.round(theme.fontSize * 2)
+        rowSpacing: view.px(theme.fontSize * 2)
         visible: player.hasTrack
 
         CoverArt {
@@ -121,12 +125,12 @@ FocusScope {
 
         ColumnLayout {
             id: details
-            readonly property real textWidth: view.stacked ? Math.min(view.width * 0.82, 760)
-                                                           : Math.min(view.width * 0.42, 760)
+            readonly property real textWidth: view.stacked ? Math.min(view.width * 0.82, view.px(760))
+                                                           : Math.min(view.width * 0.42, view.px(760))
             Layout.preferredWidth: textWidth
             Layout.maximumWidth: textWidth
             Layout.alignment: Qt.AlignVCenter
-            spacing: Math.round(theme.fontSize * 0.5)
+            spacing: view.px(theme.fontSize * 0.5)
             readonly property int align: view.stacked ? Text.AlignHCenter : Text.AlignLeft
 
             Label {
@@ -134,9 +138,9 @@ FocusScope {
                 horizontalAlignment: details.align
                 text: qsTr("Now Playing").toUpperCase()
                 color: theme.accent
-                font.pixelSize: theme.fontSize - 1
+                font.pixelSize: view.px(theme.fontSize - 1)
                 font.weight: Font.DemiBold
-                font.letterSpacing: 2
+                font.letterSpacing: view.px(2)
             }
             Label {
                 Layout.fillWidth: true
@@ -146,7 +150,7 @@ FocusScope {
                 maximumLineCount: 3
                 elide: Text.ElideRight
                 lineHeight: 1.05
-                font.pixelSize: Math.round(theme.fontSize * (view.stacked ? 2.2 : 2.8))
+                font.pixelSize: view.px(theme.fontSize * (view.stacked ? 2.2 : 2.8))
                 font.weight: Font.Bold
                 color: theme.foreground
             }
@@ -155,7 +159,7 @@ FocusScope {
                 horizontalAlignment: details.align
                 text: player.artist
                 elide: Text.ElideRight
-                font.pixelSize: Math.round(theme.fontSize * 1.4)
+                font.pixelSize: view.px(theme.fontSize * 1.4)
                 color: theme.foreground
                 opacity: 0.88
             }
@@ -165,31 +169,31 @@ FocusScope {
                 visible: player.album.length > 0
                 text: player.album
                 elide: Text.ElideRight
-                font.pixelSize: Math.round(theme.fontSize * 1.1)
+                font.pixelSize: view.px(theme.fontSize * 1.1)
                 color: theme.muted
             }
 
             // Where the track is, as a thin line; click or drag to move.
             RowLayout {
                 Layout.fillWidth: true
-                Layout.topMargin: Math.round(theme.fontSize * 1.2)
-                spacing: 12
+                Layout.topMargin: view.px(theme.fontSize * 1.2)
+                spacing: view.px(12)
                 Label {
                     text: Format.time(seek.pressed ? seek.at : player.position)
                     color: theme.muted
-                    font.pixelSize: theme.fontSize - 2
+                    font.pixelSize: view.px(theme.fontSize - 2)
                     font.features: { "tnum": 1 }
                 }
                 Item {
                     id: track
                     Layout.fillWidth: true
-                    implicitHeight: 18
+                    implicitHeight: view.px(18)
                     readonly property real fraction: player.duration > 0
                         ? Math.min(1, (seek.pressed ? seek.at : player.position) / player.duration) : 0
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width
-                        height: seek.containsMouse || seek.pressed ? 5 : 3
+                        height: view.px(seek.containsMouse || seek.pressed ? 5 : 3)
                         radius: height / 2
                         color: Qt.alpha(theme.foreground, 0.16)
                         Rectangle {
@@ -214,45 +218,45 @@ FocusScope {
                 Label {
                     text: Format.time(player.duration)
                     color: theme.muted
-                    font.pixelSize: theme.fontSize - 2
+                    font.pixelSize: view.px(theme.fontSize - 2)
                     font.features: { "tnum": 1 }
                 }
             }
 
             RowLayout {
                 Layout.alignment: view.stacked ? Qt.AlignHCenter : Qt.AlignLeft
-                Layout.leftMargin: view.stacked ? 0 : -10
-                spacing: 8
+                Layout.leftMargin: view.stacked ? 0 : -view.px(10)
+                spacing: view.px(8)
                 opacity: view.idle ? 0 : 1
                 Behavior on opacity { NumberAnimation { duration: 400 } }
                 IconButton {
                     iconName: "shuffle"
-                    iconSize: 20
+                    iconSize: view.px(20)
                     active: player.shuffle
                     tip: qsTr("Shuffle (S)")
                     onClicked: player.shuffle = !player.shuffle
                 }
                 IconButton {
                     iconName: "previous"
-                    iconSize: 28
+                    iconSize: view.px(28)
                     tip: qsTr("Previous (P)")
                     onClicked: player.previous()
                 }
                 PlayButton {
-                    implicitWidth: Math.round(theme.fontSize * 4)
+                    implicitWidth: view.px(theme.fontSize * 4)
                     implicitHeight: implicitWidth
-                    iconSize: 28
+                    iconSize: view.px(28)
                 }
                 IconButton {
                     iconName: "next"
-                    iconSize: 28
+                    iconSize: view.px(28)
                     enabled: player.canNext
                     tip: qsTr("Next (N)")
                     onClicked: player.next()
                 }
                 IconButton {
                     iconName: player.repeat === 2 ? "repeat-one" : "repeat"
-                    iconSize: 20
+                    iconSize: view.px(20)
                     active: player.repeat !== 0
                     tip: player.repeat === 2 ? qsTr("Repeat track (R)") : player.repeat === 1 ? qsTr("Repeat queue (R)") : qsTr("Repeat off (R)")
                     onClicked: player.cycleRepeat()
@@ -266,7 +270,7 @@ FocusScope {
                 text: view.nextIndex >= 0 ? qsTr("Up next: %1").arg(player.queue.get(view.nextIndex).name) : ""
                 elide: Text.ElideRight
                 color: theme.muted
-                font.pixelSize: theme.fontSize - 1
+                font.pixelSize: view.px(theme.fontSize - 1)
             }
         }
     }
